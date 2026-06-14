@@ -1,0 +1,83 @@
+Step 1: docker login     - check your docker is login or not.
+Step 2: minikube start --driver=docker 
+
+// initial build your images - If already pushed then go to direct Step 5
+Step 3: docker build -t pareshdocker07/chatapp-backend:latest .
+        docker build -t pareshdocker07/chatapp-frontend:latest .
+
+// push your docker image on dockerhub : 
+Step 4: docker push pareshdocker07/chatapp-backend:latest
+        docker push pareshdocker07/chatapp-frontend:latest
+
+// namespace -
+Step 5:kubectl create -f namespace.yml
+       kubectl get ns 		      			- check of ns is create or not
+
+
+volumes - 
+Step 5:kubectl apply -f mongodb-pv.yml
+       kubectl get pv -n chat-app      			- whether is Bound with your deployment file.
+       kubectl apply -f mongodb-pvc.yml
+
+Deploy all file :
+Step 6:kubectl apply -f .
+
+//Checking if all deployment done it or not -
+Step 7:kubectl apply -f mongodb-deployment.yml
+
+
+// check your pods are working or not
+Step 8:kubectl get pods -n chat-app
+
+// check your services are working or not - All 3 service make sure in Running
+Step 9:kubectl get svc -n chat-app
+
+Without ingress -
+kubectl port-forward svc/backend -n chat-app 5001:5001
+kubectl port-forward svc/frontend -n chat-app 80:80
+
+
+Go to browser and type - "localhost"
+
+With Ingress -
+
+kubectl apply -f ingress.yml
+kubectl get ing -n chat-app
+
+// minikubes ingress controller should be install -
+minikube addons enable ingress 
+kubectl get ns
+kubectl get svc -n ingress-nginx 
+
+Last Step -
+kubectl port-forward svc/ingress-nginx-controller -n ingress-nginx 80:80
+
+
+these are extra step to check logs and other things -
+
+//deployment file -
+kubectl apply -f backend-deployment.yml
+kubectl apply -f frontend-deployment.yml
+
+service - 
+kubectl apply -f mongodb-service.yml
+kubectl apply -f backend-service.yml
+kubectl apply -f frontend-service.yml
+
+
+// restart -
+5. kubectl rollout restart deployment backend-deployment -n chat-app 
+6. kubectl rollout restart deployment frontend-deployment -n chat-app 
+7. kubectl rollout restart deployment mongodb-deployment -n chat-app  
+
+
+logs check - 
+kubectl logs deployment/backend-deployment -n chat-app --tail=50
+
+
+// describe the pods -
+kubectl describe pod backend-deployment-69c4699457-5fhtj -n chat-app
+
+
+// check the how many deployments are there -
+kubectl get deployments -n chat-app
